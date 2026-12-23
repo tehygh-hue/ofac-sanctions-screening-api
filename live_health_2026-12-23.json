@@ -1,0 +1,1 @@
+{"status":"ok","service":"ofac-screening-api","version":"1.0.0","sources":["ofac_sdn_csv","ofac_sdn_aliases_csv","ofac_sdn_comments_csv"]}

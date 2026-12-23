@@ -11,7 +11,7 @@ Copy-paste copy for the RapidAPI Hub listing form. Everything below is English (
 | **One-line summary** | Fuzzy-screen people, companies, vessels, aircraft and crypto wallets against the official OFAC SDN list — 0–100 match score, decision (MCP-ready) |
 | **Category** | Finance → Compliance & AML (secondary: Business, Data & Analytics) |
 | **Tags / keywords** | ofac, sdn, sanctions, sanctions screening, sanctions list, aml, kyc, compliance, fintech, treasury, fuzzy matching, watchlist, crypto address, digital currency, vessel, imo, aircraft, risk, mcp |
-| **Base URL** | `https://ofac-screening-api.onrender.com` (replace with your Render URL) |
+| **Base URL** | `https://ofac-sanctions-screening-api.onrender.com` |
 | **OpenAPI import** | Upload `docs/openapi.json` (RapidAPI → Add API → Import OpenAPI) |
 | **Auth** | API Key (RapidAPI managed: `X-RapidAPI-Key` + `X-RapidAPI-Host`) |
 | **Proxy secret** | Optional `X-RapidAPI-Proxy-Secret` (set `RAPIDAPI_PROXY_SECRET` on the server and the same value in RapidAPI's Secret Headers) |
@@ -100,7 +100,7 @@ Suggested RapidAPI settings: hard quota per plan (no pay-per-request overage), F
 ### 1) Screen an individual — "Vladimir Putin"
 
 ```bash
-curl -X POST "https://ofac-screening-api.onrender.com/v1/screen" \
+curl -X POST "https://ofac-sanctions-screening-api.onrender.com/v1/screen" \
   -H "Content-Type: application/json" \
   -H "X-RapidAPI-Key: $RAPIDAPI_KEY" \
   -H "X-RapidAPI-Host: ofac-screening-api.p.rapidapi.com" \
@@ -110,7 +110,7 @@ curl -X POST "https://ofac-screening-api.onrender.com/v1/screen" \
 ### 2) Screen a company with legal suffix — "Sberbank of Russia PJSC"
 
 ```bash
-curl -X POST "https://ofac-screening-api.onrender.com/v1/screen" \
+curl -X POST "https://ofac-sanctions-screening-api.onrender.com/v1/screen" \
   -H "Content-Type: application/json" \
   -H "X-RapidAPI-Key: $RAPIDAPI_KEY" \
   -H "X-RapidAPI-Host: ofac-screening-api.p.rapidapi.com" \
@@ -120,7 +120,7 @@ curl -X POST "https://ofac-screening-api.onrender.com/v1/screen" \
 ### 3) Screen a crypto wallet address
 
 ```bash
-curl -X POST "https://ofac-screening-api.onrender.com/v1/screen" \
+curl -X POST "https://ofac-sanctions-screening-api.onrender.com/v1/screen" \
   -H "Content-Type: application/json" \
   -H "X-RapidAPI-Key: $RAPIDAPI_KEY" \
   -H "X-RapidAPI-Host: ofac-screening-api.p.rapidapi.com" \
@@ -130,7 +130,7 @@ curl -X POST "https://ofac-screening-api.onrender.com/v1/screen" \
 ### 4) Screen a vessel by IMO number
 
 ```bash
-curl -X POST "https://ofac-screening-api.onrender.com/v1/screen" \
+curl -X POST "https://ofac-sanctions-screening-api.onrender.com/v1/screen" \
   -H "Content-Type: application/json" \
   -H "X-RapidAPI-Key: $RAPIDAPI_KEY" \
   -H "X-RapidAPI-Host: ofac-screening-api.p.rapidapi.com" \
@@ -140,7 +140,7 @@ curl -X POST "https://ofac-screening-api.onrender.com/v1/screen" \
 ### 5) Batch-screen counterparties (up to 50)
 
 ```bash
-curl -X POST "https://ofac-screening-api.onrender.com/v1/batch-screen" \
+curl -X POST "https://ofac-sanctions-screening-api.onrender.com/v1/batch-screen" \
   -H "Content-Type: application/json" \
   -H "X-RapidAPI-Key: $RAPIDAPI_KEY" \
   -H "X-RapidAPI-Host: ofac-screening-api.p.rapidapi.com" \
@@ -150,7 +150,7 @@ curl -X POST "https://ofac-screening-api.onrender.com/v1/batch-screen" \
 ### 6) OFAC programs + SDN list metadata
 
 ```bash
-curl "https://ofac-screening-api.onrender.com/v1/programs" \
+curl "https://ofac-sanctions-screening-api.onrender.com/v1/programs" \
   -H "X-RapidAPI-Key: $RAPIDAPI_KEY" \
   -H "X-RapidAPI-Host: ofac-screening-api.p.rapidapi.com"
 ```

@@ -11,7 +11,7 @@ English listing copy for API.market (20% fee, same-day payout, auto-generated MC
 | **Category** | Finance / Compliance (secondary: Data, Business, Developer Tools) |
 | **Tags** | ofac, sdn, sanctions, sanctions-screening, sanctions-list, aml, kyc, compliance, fintech, treasury, fuzzy-matching, watchlist, crypto-address, digital-currency, vessel, imo, aircraft, risk, ai-agent, mcp |
 | **OpenAPI spec** | `docs/openapi.json` (OpenAPI 3.1, stable operationIds) |
-| **Base URL for listing** | `https://ofac-screening-api.onrender.com` (replace with your Render URL) |
+| **Base URL for listing** | `https://ofac-sanctions-screening-api.onrender.com` |
 | **Health check** | `GET /health` |
 | **Auth** | API.market managed key (the header API.market shows in your dashboard, e.g. `Authorization: Bearer $API_MARKET_KEY`) |
 
@@ -82,7 +82,7 @@ Suggested rate limit: Free 1 req/s, Pro/Ultra 5 req/s.
 ### Screen an individual — "Vladimir Putin"
 
 ```bash
-curl -X POST "https://ofac-screening-api.onrender.com/v1/screen" \
+curl -X POST "https://ofac-sanctions-screening-api.onrender.com/v1/screen" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $API_MARKET_KEY" \
   -d '{"name": "Vladimir Putin"}'
@@ -91,7 +91,7 @@ curl -X POST "https://ofac-screening-api.onrender.com/v1/screen" \
 ### Screen a company name (legal suffix tolerated) — "Sberbank of Russia PJSC"
 
 ```bash
-curl -X POST "https://ofac-screening-api.onrender.com/v1/screen" \
+curl -X POST "https://ofac-sanctions-screening-api.onrender.com/v1/screen" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $API_MARKET_KEY" \
   -d '{"name": "Sberbank of Russia PJSC", "limit": 3}'
@@ -100,7 +100,7 @@ curl -X POST "https://ofac-screening-api.onrender.com/v1/screen" \
 ### Screen a crypto wallet address
 
 ```bash
-curl -X POST "https://ofac-screening-api.onrender.com/v1/screen" \
+curl -X POST "https://ofac-sanctions-screening-api.onrender.com/v1/screen" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $API_MARKET_KEY" \
   -d '{"name": "TNiq9AXBp9EjUqhDhrwrfvAA8U3GUQZH81"}'
@@ -109,7 +109,7 @@ curl -X POST "https://ofac-screening-api.onrender.com/v1/screen" \
 ### Screen a vessel by IMO number
 
 ```bash
-curl -X POST "https://ofac-screening-api.onrender.com/v1/screen" \
+curl -X POST "https://ofac-sanctions-screening-api.onrender.com/v1/screen" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $API_MARKET_KEY" \
   -d '{"name": "7406784", "entity_type": "vessel"}'
@@ -118,7 +118,7 @@ curl -X POST "https://ofac-screening-api.onrender.com/v1/screen" \
 ### Batch-screen counterparties (up to 50)
 
 ```bash
-curl -X POST "https://ofac-screening-api.onrender.com/v1/batch-screen" \
+curl -X POST "https://ofac-sanctions-screening-api.onrender.com/v1/batch-screen" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $API_MARKET_KEY" \
   -d '{"names": ["Vladimir Putin", "Gazprombank", "Acme Trading LLC"]}'
@@ -127,7 +127,7 @@ curl -X POST "https://ofac-screening-api.onrender.com/v1/batch-screen" \
 ### List OFAC programs + SDN list metadata
 
 ```bash
-curl "https://ofac-screening-api.onrender.com/v1/programs?q=iran" \
+curl "https://ofac-sanctions-screening-api.onrender.com/v1/programs?q=iran" \
   -H "Authorization: Bearer $API_MARKET_KEY"
 ```
 
