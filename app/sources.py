@@ -30,7 +30,7 @@ from typing import Any
 import httpx
 
 USER_AGENT = os.environ.get("OFAC_USER_AGENT") or (
-    "ofac-screening-api/1.0 (contact: admin@ofac-screening.example)"
+    "ofac-screening-api/1.0 (tehygh@gmail.com)"
 )
 
 SDN_URL = os.environ.get("OFAC_SDN_URL") or "https://www.treasury.gov/ofac/downloads/sdn.csv"

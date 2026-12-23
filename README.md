@@ -140,7 +140,7 @@ python3 scripts/build_docs.py
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `OFAC_USER_AGENT` | `ofac-screening-api/1.0 (contact: admin@ofac-screening.example)` | Declarative User-Agent sent to the Treasury download endpoints — set your own contact before going live |
+| `OFAC_USER_AGENT` | `ofac-screening-api/1.0 (tehygh@gmail.com)` | Declarative User-Agent sent to the Treasury download endpoints — set your own contact before going live |
 | `OFAC_CACHE_TTL_SECONDS` | 3600 | TTL for the downloaded CSV files and the built SDN index (0 disables caching) |
 | `OFAC_SDN_URL` / `OFAC_ALT_URL` / `OFAC_COMMENTS_URL` | official Treasury URLs | Optional overrides of the download URLs |
 | `RAPIDAPI_PROXY_SECRET` | unset | When set, business endpoints require the matching `X-RapidAPI-Proxy-Secret` header (401 otherwise); `/health` stays open |
