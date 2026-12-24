@@ -206,6 +206,11 @@ class InputError(ValueError):
 # --------------------------------------------------------------------------- #
 # Normalization & tokenization
 # --------------------------------------------------------------------------- #
+def _has_non_latin_letters(normalized: str) -> bool:
+    """True when the normalized text contains letters outside the Latin A-Z range."""
+    return any(ch.isalpha() and not ("A" <= ch <= "Z") for ch in normalized)
+
+
 def normalize_name(value: Any) -> str:
     """Uppercase, strip accents/punctuation, collapse whitespace."""
     text = unicodedata.normalize("NFKD", str(value or ""))
@@ -1073,6 +1078,46 @@ def _screen_one(
         )
 
     program_filter = (program or "").strip().upper() or None
+
+    # Non-Latin script queries (e.g. Cyrillic "Владимир Путин") cannot be fuzzy-matched
+    # against the Latin transliterations stored in the SDN file. Returning CLEAR here
+    # would be a dangerous false negative, so route them to manual review instead.
+    if _has_non_latin_letters(query_norm):
+        rationale = [
+            "The query contains non-Latin script characters (for example Cyrillic). "
+            "The OFAC SDN matcher compares Latin-script names, so a CLEAR result would be "
+            "unsafe. Route this name to MANUAL_REVIEW and screen the Latin transliteration "
+            "(for example 'Vladimir Putin' for 'Владимир Путин')."
+        ]
+        return {
+            "name": name,
+            "query": {
+                "name": name,
+                "normalized_name": query_norm,
+                "query_tokens": list(query_tokens),
+                "entity_type": entity_filter,
+                "program": program_filter,
+                "min_score": min_score,
+                "limit": limit,
+                "include_aliases": include_aliases,
+            },
+            "screening_decision": DECISION_REVIEW,
+            "decision_guidance": DECISION_GUIDANCE[DECISION_REVIEW],
+            "decision_rationale": rationale,
+            "top_match_score": 0,
+            "match_count": 0,
+            "matches_returned": 0,
+            "matches_truncated": False,
+            "matches": [],
+            "evidence": {
+                "candidates_scored": 0,
+                "candidates_truncated": False,
+                "identifier_hits": 0,
+                "program_filter": program_filter,
+                "entity_type_filter": entity_filter,
+                "non_latin_query": True,
+            },
+        }
 
     cand_indices, candidates_truncated = _candidate_entries(index, query_tokens)
     candidates_scored = 0

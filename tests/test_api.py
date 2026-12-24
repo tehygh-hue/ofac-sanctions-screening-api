@@ -439,6 +439,17 @@ def test_screen_block_putin(client: TestClient):
     assert "screened" in d["disclaimer"].lower() or "screening" in d["disclaimer"].lower()
 
 
+def test_screen_non_latin_script_is_manual_review_not_clear(client: TestClient):
+    r = client.post("/v1/screen", json={"name": "Владимир Путин"})
+    assert r.status_code == 200
+    d = r.json()
+    _assert_envelope(d, "screen")
+    assert d["screening_decision"] == DECISION_REVIEW
+    assert d["evidence"]["non_latin_query"] is True
+    assert d["matches"] == []
+    assert "MANUAL_REVIEW" in d["decision_rationale"][0]
+
+
 def test_screen_exact_normalized_name(client: TestClient):
     r = client.post(
         "/v1/screen",
