@@ -1,5 +1,7 @@
 # API.market Listing — US Sanctions & OFAC SDN Screening API
 
+> Status (2026-12-25): submitted to API.market — **In Review** (re-submitted 2026-12-24). Active plans: **Free trial** $0 · 50 calls / 7 days (HARD) · **Pro** $19/mo · 1,000 · **Ultra** $49/mo · 5,000. Live health: https://ofac-sanctions-screening-api.onrender.com/health · Catalog: https://tehygh-hue.github.io/b2b-api-mcp-hub/#ofac-sanctions-screening
+
 English listing copy for API.market (20% fee, same-day payout, auto-generated MCP endpoint from OpenAPI).
 
 ## Listing fields
@@ -71,7 +73,7 @@ Every response is a self-describing JSON envelope: `api_version`, `service`, `en
 
 | Plan | Price | Quota | Notes |
 | --- | --- | --- | --- |
-| **Free** | $0 / mo | 20 requests / month | Evaluation, single-name screens |
+| **Free trial** | $0 | 50 calls / 7 days (HARD) | Evaluation, single-name screens |
 | **Pro** | $19 / mo | 1,000 requests / month | KYC / onboarding pipelines, small watchlists (batch counts as 1 request) |
 | **Ultra** | $49 / mo | 5,000 requests / month | Payment / trade-finance screening, agent pipelines, bulk counterparty lists |
 
@@ -321,7 +323,7 @@ identifier exact hits (digital currency address, IMO number, call sign) → 100
 4. In API.market dashboard: **Create API → Import from OpenAPI** and upload `docs/openapi.json` (or paste the deployed `/openapi.json`).
 5. Set base URL to `https://<service>` and configure auth as API.market requires.
 6. Check that API.market auto-generated the MCP endpoint and exposes the 4 tools (`health_check`, `ofac_screen`, `ofac_batch_screen`, `ofac_programs`).
-7. Create the plans (Free 20/mo · Pro $19 1,000/mo · Ultra $49 5,000/mo).
+7. Create the plans (Free trial $0 · 50 calls / 7 days HARD limit · Pro $19 1,000/mo · Ultra $49 5,000/mo).
 8. Test an end-to-end call through the marketplace and through the MCP endpoint.
 
 ## Notes

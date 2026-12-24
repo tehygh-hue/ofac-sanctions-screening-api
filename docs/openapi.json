@@ -7,14 +7,14 @@
       "name": "US Sanctions & OFAC SDN Screening API"
     },
     "license": {
-      "name": "Commercial API - RapidAPI / API.market listing"
+      "name": "Commercial API - API.market listing"
     },
     "version": "1.0.0"
   },
   "servers": [
     {
       "url": "/",
-      "description": "Current host (RapidAPI / API.market gateway or direct deployment)"
+      "description": "Current host (API.market gateway or direct deployment)"
     }
   ],
   "paths": {
@@ -608,3 +608,4 @@
     }
   ]
 }
+

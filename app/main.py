@@ -220,8 +220,8 @@ app = FastAPI(
     redoc_url="/redoc",
     openapi_url="/openapi.json",
     contact={"name": "US Sanctions & OFAC SDN Screening API"},
-    license_info={"name": "Commercial API - RapidAPI / API.market listing"},
-    servers=[{"url": "/", "description": "Current host (RapidAPI / API.market gateway or direct deployment)"}],
+    license_info={"name": "Commercial API - API.market listing"},
+    servers=[{"url": "/", "description": "Current host (API.market gateway or direct deployment)"}],
     openapi_tags=[
         {"name": "health", "description": "Liveness and service info"},
         {"name": "screening", "description": "Single and batch OFAC SDN screening (fuzzy name, crypto address, IMO, call sign)"},
