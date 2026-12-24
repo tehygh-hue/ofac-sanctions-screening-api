@@ -10,7 +10,7 @@ Part of the Track 3 high-value B2B API line (`monetization_2500/rapidapi-08-ofac
 | --- | --- |
 | Base URL | https://ofac-sanctions-screening-api.onrender.com |
 | Health check | https://ofac-sanctions-screening-api.onrender.com/health — HTTP 200 `{"status":"ok", ...}` (verified 2026-12-25) |
-| Docs / OpenAPI | https://ofac-sanctions-screening-api.onrender.com/docs · https://ofac-sanctions-screening-api.onrender.com/openapi.json (identical to `docs/openapi.json` in this repo) |
+| Docs / OpenAPI | https://ofac-sanctions-screening-api.onrender.com/docs · https://ofac-sanctions-screening-api.onrender.com/openapi.json (repo `docs/openapi.json` is canonical — updated 2026-12-25; reflected in live `/openapi.json` after the next Render deploy) |
 | API.market listing | https://api.market/store/workflowrefugee/ofac-sanctions-screening — **In Review** (re-submitted 2026-12-24; store preview returns 404 until approved) |
 | MCP endpoint | https://prod.api.market/api/mcp/workflowrefugee/ofac-sanctions-screening — activates after API.market approval |
 | Catalog / hub | https://tehygh-hue.github.io/b2b-api-mcp-hub/#ofac-sanctions-screening |
