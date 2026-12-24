@@ -8,13 +8,14 @@ MCP tool names).
 
 from __future__ import annotations
 
+import json
 import os
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Iterator
 
 import httpx
-from fastapi import Body, Depends, FastAPI, Header, HTTPException, Query
+from fastapi import Body, Depends, FastAPI, HTTPException, Query, Request
 
 from . import API_NAME, __version__
 from .schemas import BatchScreenRequest, ScreenRequest
@@ -120,6 +121,97 @@ Order is ignored, so `Abu Abbas` matches `ABBAS, Abu`.
   Independent tool, not affiliated with or endorsed by the U.S. Department of the Treasury.
 """
 
+
+# OpenAPI media-type level examples (picked up by API.market / gateway test tools)
+ROOT_RESPONSE_EXAMPLE = json.loads(r"""
+{
+  "service": "ofac-screening-api",
+  "name": "US Sanctions & OFAC SDN Screening API",
+  "version": "1.0.0",
+  "endpoints": ["GET /health", "POST /v1/screen", "POST /v1/batch-screen", "GET /v1/programs"],
+  "sources": ["ofac_sdn_csv", "ofac_sdn_aliases_csv", "ofac_sdn_comments_csv"]
+}
+""")
+HEALTH_RESPONSE_EXAMPLE = json.loads(r"""
+{
+  "status": "ok",
+  "service": "ofac-screening-api",
+  "version": "1.0.0",
+  "sources": ["ofac_sdn_csv", "ofac_sdn_aliases_csv", "ofac_sdn_comments_csv"]
+}
+""")
+SCREEN_REQUEST_EXAMPLE = json.loads(r"""
+{"name": "Vladimir Putin", "entity_type": "individual", "limit": 5}
+""")
+SCREEN_RESPONSE_EXAMPLE = json.loads(r"""
+{
+  "api_version": "1.0.0",
+  "service": "ofac-screening-api",
+  "endpoint": "screen",
+  "request_id": "724baefdf784",
+  "generated_at": "2026-12-23T00:47:30Z",
+  "screening_decision": "BLOCK_AND_ESCALATE",
+  "top_match_score": 100,
+  "match_count": 1,
+  "matches": [
+    {
+      "ent_num": "35096",
+      "sdn_name": "PUTIN, Vladimir Vladimirovich",
+      "sdn_type": "individual",
+      "programs": ["RUSSIA-EO14024"],
+      "match_score": 100,
+      "match_type": "exact_token_set",
+      "matched_name": "PUTIN, Vladimir",
+      "matched_alias": true,
+      "alias_type": "aka",
+      "official_profile_url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=35096"
+    }
+  ],
+  "list_meta": {
+    "entry_count": 19600,
+    "alias_count": 20000,
+    "last_modified": "Fri, 18 Dec 2026 16:32:31 GMT",
+    "partial": false
+  }
+}
+""")
+BATCH_REQUEST_EXAMPLE = json.loads(r"""
+{"names": ["Vladimir Putin", "Gazprombank", "Acme Trading LLC"], "limit": 3}
+""")
+BATCH_RESPONSE_EXAMPLE = json.loads(r"""
+{
+  "api_version": "1.0.0",
+  "service": "ofac-screening-api",
+  "endpoint": "batch_screen",
+  "summary": {
+    "total_screened": 3,
+    "block_and_escalate": 2,
+    "manual_review": 0,
+    "clear": 1,
+    "max_match_score": 100
+  },
+  "results": [
+    {"name": "Vladimir Putin", "screening_decision": "BLOCK_AND_ESCALATE", "top_match_score": 100, "match_count": 1},
+    {"name": "Gazprombank", "screening_decision": "BLOCK_AND_ESCALATE", "top_match_score": 100, "match_count": 1},
+    {"name": "Acme Trading LLC", "screening_decision": "CLEAR", "top_match_score": 0, "match_count": 0}
+  ]
+}
+""")
+PROGRAMS_RESPONSE_EXAMPLE = json.loads(r"""
+{
+  "api_version": "1.0.0",
+  "service": "ofac-screening-api",
+  "endpoint": "programs",
+  "program_count": 2,
+  "total_entries": 3,
+  "programs": [
+    {"program": "RUSSIA-EO14024", "family": "RUSSIA", "entry_count": 2, "label": "Russia-related sanctions"},
+    {"program": "IRAN-EO13902", "family": "IRAN", "entry_count": 1, "label": "Iran-related sanctions"}
+  ],
+  "list_meta": {"entry_count": 19600, "last_modified": "Fri, 18 Dec 2026 16:32:31 GMT"}
+}
+""")
+
 app = FastAPI(
     title="US Sanctions & OFAC SDN Screening API",
     version=__version__,
@@ -138,19 +230,19 @@ app = FastAPI(
 )
 
 
-def verify_proxy_secret(
-    x_rapidapi_proxy_secret: str | None = Header(default=None, alias="X-RapidAPI-Proxy-Secret"),
-) -> None:
-    """Optional RapidAPI gateway check.
+def verify_proxy_secret(request: Request) -> None:
+    """Optional gateway secret check (not exposed as an OpenAPI parameter).
 
     When ``RAPIDAPI_PROXY_SECRET`` is set in the environment, requests must carry the matching
-    ``X-RapidAPI-Proxy-Secret`` header (RapidAPI sends this automatically for secret-protected APIs).
-    When the variable is unset the check is disabled.
+    ``X-RapidAPI-Proxy-Secret`` header (the gateway sends it automatically for secret-protected APIs).
+    When the variable is unset the check is disabled. The header is read from the raw request so it
+    does not appear as an input parameter in the public OpenAPI schema.
     """
     expected = os.environ.get("RAPIDAPI_PROXY_SECRET")
     if not expected:
         return
-    if not x_rapidapi_proxy_secret or x_rapidapi_proxy_secret != expected:
+    supplied = request.headers.get("X-RapidAPI-Proxy-Secret")
+    if not supplied or supplied != expected:
         raise HTTPException(status_code=401, detail="Invalid or missing X-RapidAPI-Proxy-Secret header.")
 
 
@@ -194,6 +286,12 @@ def _handle_errors(fn, *args, **kwargs) -> dict[str, Any]:
     summary="Service index",
     operation_id="service_index",
     description="Service metadata, version, endpoint list, screening/decision model and data sources.",
+    responses={
+        200: {
+            "description": "Service index",
+            "content": {"application/json": {"example": ROOT_RESPONSE_EXAMPLE}},
+        }
+    },
 )
 def root() -> dict[str, Any]:
     return {
@@ -239,6 +337,12 @@ def root() -> dict[str, Any]:
     summary="Health check",
     operation_id="health_check",
     description="Liveness probe. Returns status, service name, version and the OFAC source list.",
+    responses={
+        200: {
+            "description": "Liveness probe",
+            "content": {"application/json": {"example": HEALTH_RESPONSE_EXAMPLE}},
+        }
+    },
 )
 def health() -> dict[str, Any]:
     return {
@@ -270,6 +374,15 @@ def health() -> dict[str, Any]:
     ),
     dependencies=[Depends(verify_proxy_secret)],
     response_description="Screening decision, ranked OFAC SDN matches, list metadata and evidence.",
+    openapi_extra={
+        "requestBody": {"content": {"application/json": {"example": SCREEN_REQUEST_EXAMPLE}}}
+    },
+    responses={
+        200: {
+            "description": "Screening decision, ranked OFAC SDN matches, list metadata and evidence.",
+            "content": {"application/json": {"example": SCREEN_RESPONSE_EXAMPLE}},
+        }
+    },
 )
 def screen(
     request: ScreenRequest = Body(...),
@@ -304,6 +417,15 @@ def screen(
     ),
     dependencies=[Depends(verify_proxy_secret)],
     response_description="Per-name screening results in input order, batch summary, list metadata and evidence.",
+    openapi_extra={
+        "requestBody": {"content": {"application/json": {"example": BATCH_REQUEST_EXAMPLE}}}
+    },
+    responses={
+        200: {
+            "description": "Per-name screening results in input order, batch summary, list metadata and evidence.",
+            "content": {"application/json": {"example": BATCH_RESPONSE_EXAMPLE}},
+        }
+    },
 )
 def batch_screen(
     request: BatchScreenRequest = Body(...),
@@ -337,6 +459,12 @@ def batch_screen(
     ),
     dependencies=[Depends(verify_proxy_secret)],
     response_description="OFAC program catalog with entry counts and SDN list metadata.",
+    responses={
+        200: {
+            "description": "OFAC program catalog with entry counts and SDN list metadata.",
+            "content": {"application/json": {"example": PROGRAMS_RESPONSE_EXAMPLE}},
+        }
+    },
 )
 def programs(
     q: str | None = Query(

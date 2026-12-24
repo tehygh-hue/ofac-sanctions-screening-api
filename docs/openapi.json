@@ -28,13 +28,29 @@
         "operationId": "service_index",
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "Service index",
             "content": {
               "application/json": {
                 "schema": {
                   "additionalProperties": true,
                   "type": "object",
                   "title": "Response Service Index"
+                },
+                "example": {
+                  "service": "ofac-screening-api",
+                  "name": "US Sanctions & OFAC SDN Screening API",
+                  "version": "1.0.0",
+                  "endpoints": [
+                    "GET /health",
+                    "POST /v1/screen",
+                    "POST /v1/batch-screen",
+                    "GET /v1/programs"
+                  ],
+                  "sources": [
+                    "ofac_sdn_csv",
+                    "ofac_sdn_aliases_csv",
+                    "ofac_sdn_comments_csv"
+                  ]
                 }
               }
             }
@@ -52,13 +68,23 @@
         "operationId": "health_check",
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "Liveness probe",
             "content": {
               "application/json": {
                 "schema": {
                   "additionalProperties": true,
                   "type": "object",
                   "title": "Response Health Check"
+                },
+                "example": {
+                  "status": "ok",
+                  "service": "ofac-screening-api",
+                  "version": "1.0.0",
+                  "sources": [
+                    "ofac_sdn_csv",
+                    "ofac_sdn_aliases_csv",
+                    "ofac_sdn_comments_csv"
+                  ]
                 }
               }
             }
@@ -74,33 +100,20 @@
         "summary": "Screen one name against the OFAC SDN list",
         "description": "Fuzzy-screen a `name` (person, company, vessel, aircraft, alias, digital currency address, 7-digit vessel IMO number or call sign) against the official OFAC SDN list (primary names + aka/fka/nka aliases). Returns `screening_decision` (`BLOCK_AND_ESCALATE` ≥ 85, `MANUAL_REVIEW` 65–84, `CLEAR` < 65), `decision_guidance`, `decision_rationale`, `top_match_score`, ranked `matches` (each with `match_score` 0–100 + `score_breakdown`, `match_type`, `matched_name`, `matched_alias`, `alias_type`, `programs`, `sdn_type`, `title`, `remarks`, `digital_currency_addresses`, `imo_number`, `call_sign`, `official_profile_url`), `list_meta` (SDN list `last_modified`, `published_date`, `fetched_at`, counts, cache TTL) and `evidence`. Optional filters: `entity_type` (`individual` / `entity` / `vessel` / `aircraft`), `program` (exact code or prefix such as `RUSSIA-EO14024`, `SDGT`, `IRAN`), `min_score` (default 60), `limit` (default 5, max 25) and `include_aliases` (default true).",
         "operationId": "ofac_screen",
-        "parameters": [
-          {
-            "name": "X-RapidAPI-Proxy-Secret",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Rapidapi-Proxy-Secret"
-            }
-          }
-        ],
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ScreenRequest"
+              },
+              "example": {
+                "name": "Vladimir Putin",
+                "entity_type": "individual",
+                "limit": 5
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "200": {
@@ -108,9 +121,41 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
                   "additionalProperties": true,
+                  "type": "object",
                   "title": "Response Ofac Screen"
+                },
+                "example": {
+                  "api_version": "1.0.0",
+                  "service": "ofac-screening-api",
+                  "endpoint": "screen",
+                  "request_id": "724baefdf784",
+                  "generated_at": "2026-12-23T00:47:30Z",
+                  "screening_decision": "BLOCK_AND_ESCALATE",
+                  "top_match_score": 100,
+                  "match_count": 1,
+                  "matches": [
+                    {
+                      "ent_num": "35096",
+                      "sdn_name": "PUTIN, Vladimir Vladimirovich",
+                      "sdn_type": "individual",
+                      "programs": [
+                        "RUSSIA-EO14024"
+                      ],
+                      "match_score": 100,
+                      "match_type": "exact_token_set",
+                      "matched_name": "PUTIN, Vladimir",
+                      "matched_alias": true,
+                      "alias_type": "aka",
+                      "official_profile_url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=35096"
+                    }
+                  ],
+                  "list_meta": {
+                    "entry_count": 19600,
+                    "alias_count": 20000,
+                    "last_modified": "Fri, 18 Dec 2026 16:32:31 GMT",
+                    "partial": false
+                  }
                 }
               }
             }
@@ -136,33 +181,23 @@
         "summary": "Screen up to 50 names against the OFAC SDN list in one call",
         "description": "Screen a list of 1–50 `names` (each a person, company, vessel, aircraft, crypto wallet address, IMO number or call sign) in one call. Returns `results` in input order — each with `name`, `screening_decision`, `decision_guidance`, `top_match_score`, `match_count` and ranked `matches` (same shape as POST /v1/screen) — plus `summary` (`total_screened`, `block_and_escalate`, `manual_review`, `clear`, `with_matches`, `max_match_score`). Shared filters: `entity_type`, `program` (exact code or prefix), `min_score` (default 60), `limit` (per name, default 3, max 25), `include_aliases`.",
         "operationId": "ofac_batch_screen",
-        "parameters": [
-          {
-            "name": "X-RapidAPI-Proxy-Secret",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Rapidapi-Proxy-Secret"
-            }
-          }
-        ],
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/BatchScreenRequest"
+              },
+              "example": {
+                "names": [
+                  "Vladimir Putin",
+                  "Gazprombank",
+                  "Acme Trading LLC"
+                ],
+                "limit": 3
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "200": {
@@ -170,9 +205,41 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
                   "additionalProperties": true,
+                  "type": "object",
                   "title": "Response Ofac Batch Screen"
+                },
+                "example": {
+                  "api_version": "1.0.0",
+                  "service": "ofac-screening-api",
+                  "endpoint": "batch_screen",
+                  "summary": {
+                    "total_screened": 3,
+                    "block_and_escalate": 2,
+                    "manual_review": 0,
+                    "clear": 1,
+                    "max_match_score": 100
+                  },
+                  "results": [
+                    {
+                      "name": "Vladimir Putin",
+                      "screening_decision": "BLOCK_AND_ESCALATE",
+                      "top_match_score": 100,
+                      "match_count": 1
+                    },
+                    {
+                      "name": "Gazprombank",
+                      "screening_decision": "BLOCK_AND_ESCALATE",
+                      "top_match_score": 100,
+                      "match_count": 1
+                    },
+                    {
+                      "name": "Acme Trading LLC",
+                      "screening_decision": "CLEAR",
+                      "top_match_score": 0,
+                      "match_count": 0
+                    }
+                  ]
                 }
               }
             }
@@ -217,22 +284,6 @@
               "title": "Q"
             },
             "description": "Optional case-insensitive substring filter on program code or label (e.g. `IRAN`)."
-          },
-          {
-            "name": "X-RapidAPI-Proxy-Secret",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Rapidapi-Proxy-Secret"
-            }
           }
         ],
         "responses": {
@@ -244,6 +295,31 @@
                   "type": "object",
                   "additionalProperties": true,
                   "title": "Response Ofac Programs"
+                },
+                "example": {
+                  "api_version": "1.0.0",
+                  "service": "ofac-screening-api",
+                  "endpoint": "programs",
+                  "program_count": 2,
+                  "total_entries": 3,
+                  "programs": [
+                    {
+                      "program": "RUSSIA-EO14024",
+                      "family": "RUSSIA",
+                      "entry_count": 2,
+                      "label": "Russia-related sanctions"
+                    },
+                    {
+                      "program": "IRAN-EO13902",
+                      "family": "IRAN",
+                      "entry_count": 1,
+                      "label": "Iran-related sanctions"
+                    }
+                  ],
+                  "list_meta": {
+                    "entry_count": 19600,
+                    "last_modified": "Fri, 18 Dec 2026 16:32:31 GMT"
+                  }
                 }
               }
             }

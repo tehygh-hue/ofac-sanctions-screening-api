@@ -757,6 +757,45 @@ def test_programs_endpoint(client: TestClient):
     assert d2["programs_returned"] == len(codes2) < d["program_count"]
 
 
+def test_openapi_media_type_examples_and_no_proxy_header_param(client: TestClient):
+    spec = client.get("/openapi.json").json()
+    # X-RapidAPI-Proxy-Secret must not be advertised as an input parameter in the public schema
+    for path, methods in spec["paths"].items():
+        for method, op in methods.items():
+            if method not in ("get", "post"):
+                continue
+            for param in op.get("parameters", []):
+                assert param.get("name") != "X-RapidAPI-Proxy-Secret", (path, method)
+
+    # Every operation carries a media-type level response example; POST endpoints also a request example
+    for path, methods in spec["paths"].items():
+        for method, op in methods.items():
+            if method not in ("get", "post"):
+                continue
+            content = op["responses"]["200"]["content"]["application/json"]
+            assert "example" in content, (path, method)
+            assert isinstance(content["example"], dict)
+
+    screen = spec["paths"]["/v1/screen"]["post"]
+    body_content = screen["requestBody"]["content"]["application/json"]
+    assert body_content["example"]["name"] == "Vladimir Putin"
+    assert body_content["schema"]  # schema is still present alongside the example
+    ex = screen["responses"]["200"]["content"]["application/json"]["example"]
+    assert ex["screening_decision"] == "BLOCK_AND_ESCALATE"
+    assert ex["top_match_score"] == 100
+    assert ex["match_count"] == 1
+
+    batch = spec["paths"]["/v1/batch-screen"]["post"]
+    assert batch["requestBody"]["content"]["application/json"]["example"]["names"]
+    assert batch["responses"]["200"]["content"]["application/json"]["example"]["summary"]["total_screened"] == 3
+
+
+def test_static_openapi_doc_matches_app(client: TestClient):
+    static = json.loads((Path(__file__).resolve().parent.parent / "docs" / "openapi.json").read_text(encoding="utf-8"))
+    live = client.get("/openapi.json").json()
+    assert static == live
+
+
 def test_proxy_secret_guard(client: TestClient, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("RAPIDAPI_PROXY_SECRET", "s3cret")
     assert client.post("/v1/screen", json={"name": "Vladimir Putin"}).status_code == 401
