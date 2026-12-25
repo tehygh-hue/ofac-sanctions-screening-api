@@ -1,37 +1,172 @@
 # US Sanctions & OFAC SDN Screening API
 
-FastAPI service that fuzzy-screens any counterparty — **individual, company, vessel, aircraft, alias, crypto wallet address, vessel IMO number or call sign** — against the official **U.S. Treasury OFAC Specially Designated Nationals (SDN) list** (no API key) and returns a ranked hit list with a **`match_score` (0–100)** and an immediate **`screening_decision`** (`BLOCK_AND_ESCALATE` / `MANUAL_REVIEW` / `CLEAR`).
+[![API.market · LIVE — Free trial $0](https://img.shields.io/badge/API.market-LIVE%20%C2%B7%20Free%20trial%2050%20calls-3ddc97?style=for-the-badge)](https://api.market/store/workflowrefugee/ofac-sanctions-screening)
+[![Render · live](https://img.shields.io/badge/Render-live-3ddc97?style=flat-square)](https://ofac-sanctions-screening-api.onrender.com/health) [![MCP · live](https://img.shields.io/badge/MCP%20endpoint-live-5b9dff?style=flat-square)](https://prod.api.market/api/mcp/workflowrefugee/ofac-sanctions-screening) [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-5b9dff?style=flat-square)](https://ofac-sanctions-screening-api.onrender.com/openapi.json)
 
-Part of the Track 3 high-value B2B API line (`monetization_2500/rapidapi-08-ofac-screening`). Built to be listed on **API.market / RapidAPI / Zyla** with an auto-generated **MCP endpoint** (stable `operationId`s in OpenAPI 3.1).
+### 👉 **[Subscribe on API.market — LIVE NOW →](https://api.market/store/workflowrefugee/ofac-sanctions-screening)**
 
-## Live deployment & status (2026-12-25)
+Free $0 (50 calls, HARD cap) · **Pro $19/mo** (1,000 calls) · **Ultra $49/mo** (5,000 calls) · **Pay-as-you-go $0.0228/call**
+
+FastAPI service that fuzzy-screens any counterparty — **individual, company, vessel, aircraft, alias, crypto wallet address, vessel IMO number or call sign** — against the official **U.S. Treasury OFAC Specially Designated Nationals (SDN) list** and returns a ranked hit list with a **`match_score` (0–100)** and an immediate **`screening_decision`** (`BLOCK_AND_ESCALATE` / `MANUAL_REVIEW` / `CLEAR`).
+
+Part of a 12-API micro-B2B line (FastAPI + OpenAPI 3.1). Approved and **live on API.market** (2026-12-25) with an auto-generated **MCP endpoint** (stable `operationId`s in OpenAPI 3.1).
+
+## ⚡ 3-second quick start (copy → run)
+
+### curl — API.market gateway
+
+```bash
+# Key from your API.market dashboard (Subscribe → API key); the gateway reads x-api-market-key
+curl -s -X POST "https://prod.api.market/api/v1/workflowrefugee/ofac-sanctions-screening/v1/screen" \
+  -H "Content-Type: application/json" \
+  -H "x-api-market-key: $API_MARKET_KEY" \
+  -d '{"name": "V. Putin"}'
+```
+
+No key yet? The same FastAPI service answers **keyless on Render** so you can evaluate it in one command (verified 2026-12-26):
+
+```bash
+curl -s -X POST "https://ofac-sanctions-screening-api.onrender.com/v1/screen" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "V. Putin"}'
+```
+
+### Python (3 lines)
+
+```python
+import os, requests
+r = requests.post("https://prod.api.market/api/v1/workflowrefugee/ofac-sanctions-screening/v1/screen",
+                  headers={"x-api-market-key": os.environ["API_MARKET_KEY"]},
+                  json={"name": "V. Putin"}).json()
+print(r["screening_decision"], r["top_match_score"], r["matches"][0]["sdn_name"])
+# -> MANUAL_REVIEW 80 PUTIN, Vladimir Vladimirovich
+```
+
+### Node.js 18+ (built-in `fetch`, no dependencies)
+
+```js
+const r = await fetch("https://prod.api.market/api/v1/workflowrefugee/ofac-sanctions-screening/v1/screen", {
+  method: "POST",
+  headers: { "Content-Type": "application/json", "x-api-market-key": process.env.API_MARKET_KEY },
+  body: JSON.stringify({ name: "V. Putin" }),
+}).then(res => res.json());
+console.log(r.screening_decision, r.top_match_score, r.matches[0].sdn_name);
+// MANUAL_REVIEW 80 PUTIN, Vladimir Vladimirovich
+```
+
+> The keyless Render URL above is the evaluation path. Paid calls go through the API.market gateway (plan quota: Free 50 calls HARD · Pro 1,000/mo · Ultra 5,000/mo · PAYG $0.0228/call). Unauthenticated gateway calls return HTTP 400 `No x-api-market-key or x-magicapi-key defined in headers`.
+
+### MCP (Claude Desktop / Cursor / any MCP client) — LIVE
+
+```
+https://prod.api.market/api/mcp/workflowrefugee/ofac-sanctions-screening   (Streamable HTTP)
+```
+
+Exposed tools: `ofac_screen`, `ofac_batch_screen`, `ofac_programs`, `health_check`, `service_index`. The MCP endpoint is live (`initialize` + `tools/list` verified 2026-12-26) and tool calls need the API.market key header `x-api-market-key` (add it in your MCP client's header config, or pass it via a remote-MCP bridge such as `mcp-remote`).
+
+## Live response examples (captured 2026-12-26 KST from the running service)
+
+| Input `name` | `screening_decision` | `top_match_score` | Why it matters |
+| --- | --- | --- | --- |
+| `Vladimir Putin` | **BLOCK_AND_ESCALATE** | 100 | Exact token-set hit on alias `PUTIN, Vladimir` (ent_num 35096, RUSSIA-EO14024) |
+| `V. Putin` | **MANUAL_REVIEW** | 80 | Initial + surname — fuzzy hit, sent to manual review (65–84 band), NOT auto-cleared |
+| `Владимир Путин` (Cyrillic) | **MANUAL_REVIEW** | 0 | Non-Latin script cannot be safely cleared → manual review + transliteration advice |
+| `Acme Trading LLC` | **CLEAR** | 0 | No SDN entry at or above `min_score` 60 (legal suffix `LLC` stripped) |
+
+**Cyrillic / non-Latin homonym — never a false CLEAR** (`"name": "Владимир Путин"`):
+
+```json
+{
+  "api_version": "1.0.0",
+  "endpoint": "screen",
+  "request_id": "4abc74e8cbc8",
+  "generated_at": "2026-12-25T18:13:08Z",
+  "query": { "name": "Владимир Путин", "normalized_name": "ВЛАДИМИР ПУТИН", "query_tokens": ["ВЛАДИМИР", "ПУТИН"], "min_score": 60, "limit": 3, "include_aliases": true },
+  "screening_decision": "MANUAL_REVIEW",
+  "decision_guidance": "Possible fuzzy match to the OFAC SDN list. Route to manual compliance review; compare identifiers and confirm whether it is a true match or a false positive before proceeding.",
+  "decision_rationale": [
+    "The query contains non-Latin script characters (for example Cyrillic). The OFAC SDN matcher compares Latin-script names, so a CLEAR result would be unsafe. Route this name to MANUAL_REVIEW and screen the Latin transliteration (for example 'Vladimir Putin' for 'Владимир Путин')."
+  ],
+  "top_match_score": 0,
+  "match_count": 0,
+  "matches": []
+}
+```
+
+**Similar name / initials — MANUAL_REVIEW** (`"name": "V. Putin"`, trimmed to the decision + first match):
+
+```json
+{
+  "api_version": "1.0.0",
+  "endpoint": "screen",
+  "request_id": "ba0d50697133",
+  "generated_at": "2026-12-25T18:13:27Z",
+  "query": { "name": "V. Putin", "normalized_name": "V PUTIN", "query_tokens": ["V", "PUTIN"], "min_score": 60, "limit": 2, "include_aliases": true },
+  "screening_decision": "MANUAL_REVIEW",
+  "decision_guidance": "Possible fuzzy match to the OFAC SDN list. Route to manual compliance review; compare identifiers and confirm whether it is a true match or a false positive before proceeding.",
+  "decision_rationale": [
+    "Top match 'PUTIN, Vladimir Vladimirovich' (ent_num 35096) scored 80/100 via fuzzy_token_weighted on alias 'PUTIN, Vladimir'; programs: RUSSIA-EO14024.",
+    "Decision rule: >= 85 → BLOCK_AND_ESCALATE; 65-84 → MANUAL_REVIEW; below 65 → CLEAR."
+  ],
+  "top_match_score": 80,
+  "match_count": 1,
+  "matches": [
+    {
+      "ent_num": "35096",
+      "sdn_name": "PUTIN, Vladimir Vladimirovich",
+      "sdn_type": "individual",
+      "programs": ["RUSSIA-EO14024"],
+      "match_score": 80,
+      "match_type": "fuzzy_token_weighted",
+      "matched_name": "PUTIN, Vladimir",
+      "matched_alias": true,
+      "score_breakdown": { "formula": "round(100 * (0.5 * token_dice + 0.5 * query_coverage))", "method": "fuzzy_token_weighted", "token_dice": 0.8, "query_coverage": 0.8 },
+      "official_profile_url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=35096"
+    }
+  ]
+}
+```
+
+**Normal counterparty — CLEAR** (`"name": "Acme Trading LLC"`, trimmed):
+
+```json
+{
+  "api_version": "1.0.0",
+  "endpoint": "screen",
+  "request_id": "a4d477aa0b56",
+  "generated_at": "2026-12-25T18:13:09Z",
+  "query": { "name": "Acme Trading LLC", "normalized_name": "ACME TRADING LLC", "query_tokens": ["ACME", "TRADING"], "min_score": 60, "limit": 3, "include_aliases": true },
+  "screening_decision": "CLEAR",
+  "decision_guidance": "No OFAC SDN match at or above the review threshold. This is not a guarantee of absence of sanctions risk — rescreen after list updates and check other lists (BIS Entity List, UK OFSI, EU) where required.",
+  "decision_rationale": ["No OFAC SDN entry reached the `min_score` floor (60) for this query."],
+  "top_match_score": 0,
+  "match_count": 0,
+  "matches": []
+}
+```
+
+> Every full response also carries `list_meta` (SDN `published_date` 2026-12-18, 19,635 entries, 20,245 aliases, 1,079 crypto addresses), `screening_model`, `evidence` and `disclaimer`. Examples above are trimmed to the decision fields; `match_score`/`request_id` are from the live run.
+
+## Live deployment & status (2026-12-26)
 
 | Item | Value |
 | --- | --- |
-| Base URL | https://ofac-sanctions-screening-api.onrender.com |
-| Health check | https://ofac-sanctions-screening-api.onrender.com/health — HTTP 200 `{"status":"ok", ...}` (verified 2026-12-25) |
-| Docs / OpenAPI | https://ofac-sanctions-screening-api.onrender.com/docs · https://ofac-sanctions-screening-api.onrender.com/openapi.json (repo `docs/openapi.json` is canonical — updated 2026-12-25; reflected in live `/openapi.json` after the next Render deploy) |
-| API.market listing | https://api.market/store/workflowrefugee/ofac-sanctions-screening — **In Review** (re-submitted 2026-12-24; store preview returns 404 until approved) |
-| MCP endpoint | https://prod.api.market/api/mcp/workflowrefugee/ofac-sanctions-screening — activates after API.market approval |
+| **API.market (buy / subscribe)** | https://api.market/store/workflowrefugee/ofac-sanctions-screening — **Approved · Published · LIVE** (approved 2026-12-25) |
+| Gateway base URL | `https://prod.api.market/api/v1/workflowrefugee/ofac-sanctions-screening` (header `x-api-market-key`) |
+| MCP endpoint (LIVE) | `https://prod.api.market/api/mcp/workflowrefugee/ofac-sanctions-screening` (Streamable HTTP) |
+| Base URL (Render, keyless evaluation) | https://ofac-sanctions-screening-api.onrender.com |
+| Health check | https://ofac-sanctions-screening-api.onrender.com/health — HTTP 200 `{"status":"ok", ...}` (verified 2026-12-26) |
+| Docs / OpenAPI | https://ofac-sanctions-screening-api.onrender.com/docs · https://ofac-sanctions-screening-api.onrender.com/openapi.json (repo `docs/openapi.json` is canonical — reflected in live `/openapi.json` after the next Render deploy) |
 | Catalog / hub | https://tehygh-hue.github.io/b2b-api-mcp-hub/#ofac-sanctions-screening |
 
-### Quick start (live)
-
-```bash
-curl -X POST "https://ofac-sanctions-screening-api.onrender.com/v1/screen" \
-  -H "Content-Type: application/json" \
-  -d '{"name": "Vladimir Putin"}'
-```
-
-Direct calls to the Render URL above need no auth header (verified 2026-12-25). Through the API.market gateway, add the auth header shown in the API.market dashboard.
-
-### Pricing (API.market, 2026-12-24)
+### Pricing (API.market, live)
 
 | Plan | Price | Quota | Limit | Notes |
 | --- | --- | --- | --- | --- |
-| **Free trial** | $0 | 50 calls / 7 days | HARD — no overage calls | Evaluation, all 5 endpoints |
+| **Free** | $0 | 50 calls | HARD — no overage calls | Evaluation, all 5 endpoints |
 | **Pro** | $19 / mo | 1,000 calls / mo | HARD | KYC / onboarding pipelines, small watchlists (batch counts as 1 request) |
 | **Ultra** | $49 / mo | 5,000 calls / mo | HARD | Payment / trade-finance screening, agent pipelines, bulk counterparty lists |
+| **Pay-as-you-go** | $0.0228 / call | — | metered | No monthly commitment |
 
 The RapidAPI draft (`RAPIDAPI_LISTING.md`) keeps a separate ladder: Free 20/mo · Pro $19/mo 1,000 · Ultra $49/mo 5,000 (not submitted yet).
 
@@ -137,10 +272,10 @@ Per match:
 
 Top level: `query` (normalized name + tokens), `screening_decision`, `decision_guidance`, `decision_rationale[]`, `top_match_score`, `match_count`, `matches_returned`, `matches_truncated`, `matches[]`, `list_meta`, `screening_model`, `evidence` (`candidates_scored`, `candidates_truncated`, `identifier_hits`, `sources_checked`, `sources_failed`, `file_requests`), `disclaimer`.
 
-## Quick start
+## Local development & tests
 
 ```bash
-cd monetization_2500/rapidapi-08-ofac-screening
+cd ofac-sanctions-screening-api
 python3 -m pip install -r requirements-dev.txt
 
 # tests (48 mocked/unit + 5 live OFAC smoke)

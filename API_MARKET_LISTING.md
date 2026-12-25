@@ -1,6 +1,6 @@
 # API.market Listing — US Sanctions & OFAC SDN Screening API
 
-> Status (2026-12-25): submitted to API.market — **In Review** (re-submitted 2026-12-24). Active plans: **Free trial** $0 · 50 calls / 7 days (HARD) · **Pro** $19/mo · 1,000 · **Ultra** $49/mo · 5,000. Live health: https://ofac-sanctions-screening-api.onrender.com/health · Catalog: https://tehygh-hue.github.io/b2b-api-mcp-hub/#ofac-sanctions-screening
+> Status (2026-12-26): **Approved · Published · LIVE on API.market** (approved 2026-12-25) — https://api.market/store/workflowrefugee/ofac-sanctions-screening. Plans: **Free** $0 · 50 calls (HARD) · **Pro** $19/mo · 1,000 · **Ultra** $49/mo · 5,000 · **Pay-as-you-go** $0.0228/call. Gateway base: `https://prod.api.market/api/v1/workflowrefugee/ofac-sanctions-screening` (header `x-api-market-key`) · MCP: `https://prod.api.market/api/mcp/workflowrefugee/ofac-sanctions-screening` · Health: https://ofac-sanctions-screening-api.onrender.com/health · Catalog: https://tehygh-hue.github.io/b2b-api-mcp-hub/#ofac-sanctions-screening
 
 English listing copy for API.market (20% fee, same-day payout, auto-generated MCP endpoint from OpenAPI).
 
@@ -15,7 +15,7 @@ English listing copy for API.market (20% fee, same-day payout, auto-generated MC
 | **OpenAPI spec** | `docs/openapi.json` (OpenAPI 3.1, stable operationIds) |
 | **Base URL for listing** | `https://ofac-sanctions-screening-api.onrender.com` |
 | **Health check** | `GET /health` |
-| **Auth** | API.market managed key (the header API.market shows in your dashboard, e.g. `Authorization: Bearer $API_MARKET_KEY`) |
+| **Auth** | API.market managed key — header `x-api-market-key: $API_MARKET_KEY` (key shown in your API.market dashboard) |
 
 ## Short description (≤ 160 chars)
 
@@ -76,6 +76,7 @@ Every response is a self-describing JSON envelope: `api_version`, `service`, `en
 | **Free trial** | $0 | 50 calls / 7 days (HARD) | Evaluation, single-name screens |
 | **Pro** | $19 / mo | 1,000 requests / month | KYC / onboarding pipelines, small watchlists (batch counts as 1 request) |
 | **Ultra** | $49 / mo | 5,000 requests / month | Payment / trade-finance screening, agent pipelines, bulk counterparty lists |
+| **Pay-as-you-go** | $0.0228 / call | metered | No monthly commitment |
 
 Suggested rate limit: Free 1 req/s, Pro/Ultra 5 req/s.
 
@@ -86,7 +87,7 @@ Suggested rate limit: Free 1 req/s, Pro/Ultra 5 req/s.
 ```bash
 curl -X POST "https://ofac-sanctions-screening-api.onrender.com/v1/screen" \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer $API_MARKET_KEY" \
+  -H "x-api-market-key: $API_MARKET_KEY" \
   -d '{"name": "Vladimir Putin"}'
 ```
 
@@ -95,7 +96,7 @@ curl -X POST "https://ofac-sanctions-screening-api.onrender.com/v1/screen" \
 ```bash
 curl -X POST "https://ofac-sanctions-screening-api.onrender.com/v1/screen" \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer $API_MARKET_KEY" \
+  -H "x-api-market-key: $API_MARKET_KEY" \
   -d '{"name": "Sberbank of Russia PJSC", "limit": 3}'
 ```
 
@@ -104,7 +105,7 @@ curl -X POST "https://ofac-sanctions-screening-api.onrender.com/v1/screen" \
 ```bash
 curl -X POST "https://ofac-sanctions-screening-api.onrender.com/v1/screen" \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer $API_MARKET_KEY" \
+  -H "x-api-market-key: $API_MARKET_KEY" \
   -d '{"name": "TNiq9AXBp9EjUqhDhrwrfvAA8U3GUQZH81"}'
 ```
 
@@ -113,7 +114,7 @@ curl -X POST "https://ofac-sanctions-screening-api.onrender.com/v1/screen" \
 ```bash
 curl -X POST "https://ofac-sanctions-screening-api.onrender.com/v1/screen" \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer $API_MARKET_KEY" \
+  -H "x-api-market-key: $API_MARKET_KEY" \
   -d '{"name": "7406784", "entity_type": "vessel"}'
 ```
 
@@ -122,7 +123,7 @@ curl -X POST "https://ofac-sanctions-screening-api.onrender.com/v1/screen" \
 ```bash
 curl -X POST "https://ofac-sanctions-screening-api.onrender.com/v1/batch-screen" \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer $API_MARKET_KEY" \
+  -H "x-api-market-key: $API_MARKET_KEY" \
   -d '{"names": ["Vladimir Putin", "Gazprombank", "Acme Trading LLC"]}'
 ```
 
@@ -130,10 +131,10 @@ curl -X POST "https://ofac-sanctions-screening-api.onrender.com/v1/batch-screen"
 
 ```bash
 curl "https://ofac-sanctions-screening-api.onrender.com/v1/programs?q=iran" \
-  -H "Authorization: Bearer $API_MARKET_KEY"
+  -H "x-api-market-key: $API_MARKET_KEY"
 ```
 
-> The auth header name above is an example — use the exact header API.market shows for your listing. The service itself only checks the optional `X-RapidAPI-Proxy-Secret` header when `RAPIDAPI_PROXY_SECRET` is set, so the same deployment works behind both marketplaces.
+> Verified 2026-12-26: the API.market gateway reads the key from the `x-api-market-key` header (an unauthenticated call returns HTTP 400 `No x-api-market-key or x-magicapi-key defined in headers`). The service itself only checks the optional `X-RapidAPI-Proxy-Secret` header when `RAPIDAPI_PROXY_SECRET` is set, so the same deployment works behind both marketplaces.
 
 ## Sample response excerpt (`POST /v1/screen`, "Vladimir Putin")
 
